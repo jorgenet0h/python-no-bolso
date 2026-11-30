@@ -13,6 +13,7 @@ from app.agent.loop import gerar
 from app.db import SessionLocal
 from app.errors import ErroDominio
 from app.models import Exercicio
+from app.semente import SEMENTE_E2E
 
 TENTATIVAS_POR_UNIDADE = 3  # no máximo `minimo` x 3 execuções por lote (D-21)
 
@@ -36,6 +37,27 @@ def gerar_lote(tipo: str, nivel: str, tema: str, minimo: int, provedor, executor
         if gerar(tipo, nivel, tema, provedor=provedor, executor=executor).status == "aprovado":
             aprovados += 1
     return {"estoque": _estoque(tipo, nivel, tema), "execucoes": execucoes, "aprovados": aprovados}
+
+
+def semear_e2e() -> int:
+    """Cria 1 exercício de cada tipo para o e2e (D-31). Idempotente."""
+    criados = 0
+    with SessionLocal() as sessao:
+        for tipo, base in SEMENTE_E2E.items():
+            existe = sessao.scalar(select(func.count()).select_from(Exercicio).where(
+                Exercicio.tipo == tipo, Exercicio.nivel == "iniciante", Exercicio.tema == "variaveis",
+                Exercicio.enunciado == base["enunciado"], Exercicio.status == "validado"))
+            if existe:
+                continue
+            por_opcao = {str(i): f"A opção {i} não é a certa." for i in range(len(base["opcoes"]))}
+            sessao.add(Exercicio(
+                tipo=tipo, nivel="iniciante", tema="variaveis", status="validado",
+                explicacao="Explicação geral do exercício de exemplo.",
+                explicacoes_por_opcao=por_opcao, **base))
+            criados += 1
+        sessao.commit()
+    print({"criados": criados})
+    return 0
 
 
 def _modelos() -> int:
@@ -66,7 +88,10 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--tema", required=True)
     g.add_argument("--minimo", type=int, required=True)
     sub.add_parser("modelos", help="lista os modelos do provedor configurado")
+    sub.add_parser("semear-e2e", help="cria exercícios de exemplo para o teste e2e")
     args = p.parse_args(argv)
+    if args.comando == "semear-e2e":
+        return semear_e2e()
     if args.comando == "modelos":
         return _modelos()
     try:
