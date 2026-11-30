@@ -1,16 +1,19 @@
 # Modelos avaliados pelos evals (REQ-042). Cada modelo roda a MESMA bateria de evals/casos.yaml.
-#
-# ATENÇÃO: este arquivo não existia; foi criado com 2 modelos de EXEMPLO (provedores gratuitos
-# citados em docs/arquitetura.md). Confirme os nomes de modelo e a disponibilidade da cota no
-# painel de cada provedor antes de rodar de verdade. A chave NUNCA vai aqui: fica na variável de
-# ambiente indicada em `chave_env` (CLAUDE.md, regra 4).
+# A chave NUNCA vai aqui: fica na variável de ambiente indicada em `chave_env` (CLAUDE.md, regra 4).
+# Nomes conferidos com `python -m app.cli modelos` (a chave do projeto aceita estes).
+# Groq fica de fora enquanto a conta não estiver disponível; para voltar, descomente o bloco abaixo.
 modelos:
-  - nome: gemini-flash
+  - nome: gemini-3.1-flash-lite
     provedor: gemini
-    modelo: gemini-2.0-flash
+    modelo: gemini-3.1-flash-lite
     chave_env: GEMINI_API_KEY
 
-  - nome: groq-llama
-    provedor: groq
-    modelo: llama-3.3-70b-versatile
-    chave_env: GROQ_API_KEY
+  - nome: gemini-3.5-flash-lite
+    provedor: gemini
+    modelo: gemini-3.5-flash-lite
+    chave_env: GEMINI_API_KEY
+
+  # - nome: groq-llama
+  #   provedor: groq
+  #   modelo: llama-3.3-70b-versatile
+  #   chave_env: GROQ_API_KEY

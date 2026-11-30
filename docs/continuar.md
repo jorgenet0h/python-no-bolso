@@ -25,6 +25,12 @@ Estado curto. Atualize ao fim de cada PR ou sessão. Em outro computador: `scrip
   PR 11 (#16): explicador e `POST /explicacoes`, mesclado. PR 12 (`feat/api-migracoes`): Alembic (0001), `semear-e2e` e Dockerfile roda `alembic upgrade head`.
   Faltam: front, evals com modelos reais, deploy (Neon, Render, Vercel), README, vídeo.
 
+## Sessão 2026-11-30
+- Mesclados: #16 (explicador), #17 (Alembic, semear-e2e), #18 (front). #3 a #14 fechados (já estavam na `main`).
+- Evals reais rodados com 2 modelos Gemini (`evals/results/2026-11-30-gemini`); Groq indisponível, voltar depois (bloco comentado em `evals/models.yaml`).
+- Falta: deploy (Render Postgres + API, Vercel com Root Directory `apps/web`), `DATABASE_URL` no `.env`, gerar estoque de exercícios no banco de produção, vídeo, ensaio.
+- Datas: congelar em 14/12; entrega 17/12.
+
 ## Pendências
 - Testes de memória e fork bomb rodando no CI em Linux (D-23): confirmar que não ficam `skipped`.
 - Conferir o `package-lock.json` (dependências inesperadas).
