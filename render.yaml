@@ -1,0 +1,29 @@
+# Blueprint da Render: sobe a API (container). Segredos têm sync: false, ou seja, a Render pergunta
+# o valor no painel; nenhum valor real fica neste arquivo (CLAUDE.md, regra 4).
+# O banco é o Postgres do Neon (DATABASE_URL), não um banco da Render.
+services:
+  - type: web
+    name: python-no-bolso-api
+    runtime: docker
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: ./apps/api
+    plan: free
+    region: oregon
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: MODEL_PROVIDER
+        sync: false
+      - key: MODEL_NAME
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      # Atrás do proxy da Render o IP real vem em X-Forwarded-For (README, TRUST_PROXY).
+      - key: TRUST_PROXY
+        value: "1"
