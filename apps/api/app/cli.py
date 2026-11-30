@@ -39,11 +39,14 @@ def gerar_lote(tipo: str, nivel: str, tema: str, minimo: int, provedor, executor
     return {"estoque": _estoque(tipo, nivel, tema), "execucoes": execucoes, "aprovados": aprovados}
 
 
-def semear_e2e() -> int:
-    """Cria 1 exercício de cada tipo para o e2e (D-31). Idempotente."""
+def semear_e2e(so_prever_saida: bool = False) -> int:
+    """Cria 1 exercício de cada tipo para o e2e (D-31); com `so_prever_saida`, só o prever_saida
+    (o e2e sorteia sem filtro e assume opção certa = índice 1). Idempotente."""
     criados = 0
     with SessionLocal() as sessao:
         for tipo, base in SEMENTE_E2E.items():
+            if so_prever_saida and tipo != "prever_saida":
+                continue
             existe = sessao.scalar(select(func.count()).select_from(Exercicio).where(
                 Exercicio.tipo == tipo, Exercicio.nivel == "iniciante", Exercicio.tema == "variaveis",
                 Exercicio.enunciado == base["enunciado"], Exercicio.status == "validado"))
@@ -88,10 +91,11 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--tema", required=True)
     g.add_argument("--minimo", type=int, required=True)
     sub.add_parser("modelos", help="lista os modelos do provedor configurado")
-    sub.add_parser("semear-e2e", help="cria exercícios de exemplo para o teste e2e")
+    se = sub.add_parser("semear-e2e", help="cria exercícios de exemplo para o teste e2e")
+    se.add_argument("--so-prever-saida", action="store_true")
     args = p.parse_args(argv)
     if args.comando == "semear-e2e":
-        return semear_e2e()
+        return semear_e2e(args.so_prever_saida)
     if args.comando == "modelos":
         return _modelos()
     try:
