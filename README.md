@@ -18,7 +18,7 @@ App web mobile-first para praticar lógica de Python em tempo picado.
 Texto do usuário é dado, nunca instrução: a API só aceita números inteiros como resposta, o gerador só recebe enums e qualquer agente que veja dados do usuário não tem tool de execução. Testes em `apps/api/tests/test_prompt_injection.py` (REQ-036 a 038).
 
 ## Evals
-`evals/` roda a mesma bateria em 2 ou mais modelos e compara a ação (aprovado, rejeitado, tools chamadas). O CI roda a versão determinística; com modelos reais, ver [evals/README.md](evals/README.md). Resultados: _(preencher após a rodada real)_.
+`evals/` roda a mesma bateria em 2 ou mais modelos e compara a ação (aprovado, rejeitado, tools chamadas). O CI roda a versão determinística; com modelos reais, ver [evals/README.md](evals/README.md). Rodada real de 30/11/2026 (10 casos por modelo, Gemini; Groq fica para depois): `gemini-3.1-flash-lite` aprovou 5/10 e `gemini-3.5-flash-lite` 8/10. As reprovações vêm do validador por execução (ordem de linhas ambígua, bug que não falha) e de erros HTTP do provedor (cota), exatamente o que o loop existe para barrar. Detalhes em [evals/results/2026-11-30-gemini](evals/results/2026-11-30-gemini/resumo.md).
 
 ## Stack
 Next.js (Vercel) · FastAPI + SQLAlchemy + Alembic · Postgres (Neon) · CI no GitHub Actions (ruff, pytest, Vitest, build, evals determinísticos, gitleaks) · Husky no pre-commit.
