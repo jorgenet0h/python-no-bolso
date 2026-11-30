@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ErroApi,
   TIPOS,
@@ -11,6 +11,7 @@ import {
   type Exercicio,
   type Progresso,
 } from "../lib/api";
+import { obterDeviceId } from "../lib/device-id";
 
 type Tela = "inicio" | "exercicio" | "progresso";
 type Par = [number, number]; // [índice da linha, nível de indentação 0 a 3]
@@ -27,6 +28,10 @@ export default function Home() {
   const [erro, setErro] = useState<ErroApi | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [repetir, setRepetir] = useState<(() => Promise<void>) | null>(null);
+
+  useEffect(() => {
+    obterDeviceId(); // REQ-014: o aparelho ganha o id ao abrir o app, antes de qualquer chamada
+  }, []);
 
   // Toda chamada passa por aqui: erro vira mensagem amigável e a ação fica guardada para "tentar de novo".
   async function executar(acao: () => Promise<void>) {
@@ -85,6 +90,9 @@ export default function Home() {
   return (
     <main>
       <h1>Python no Bolso</h1>
+      {tela !== "progresso" && (
+        <button data-testid="progresso-link" disabled={ocupado} onClick={abrirProgresso}>Meu progresso</button>
+      )}
 
       {erro && (
         <div className="card" role="alert" data-testid={erro.code === "SEM_CONEXAO" ? "erro-conexao" : "erro"}>
@@ -111,7 +119,6 @@ export default function Home() {
           <button className="prim" data-testid="iniciar" disabled={ocupado} onClick={iniciar}>
             Começar
           </button>
-          <button data-testid="progresso-link" disabled={ocupado} onClick={abrirProgresso}>Meu progresso</button>
         </>
       )}
 
