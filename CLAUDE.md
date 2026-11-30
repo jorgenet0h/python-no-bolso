@@ -43,7 +43,7 @@ apps/web, apps/api, docs/ (SPEC, arquitetura, reviews, disputas, requisitos),
 - evals determinísticos: `python -m evals.runner --deterministico --saida evals/results/ci` (a partir da raiz, usando o python do venv); com modelos reais gasta cota (ver `evals/README.md`)
 - hooks: `npm install` na raiz ativa o Husky; o pre-commit roda lint do web e ruff da api. CI em `.github/workflows/ci.yml`
 - slash commands (`.claude/commands/`): `/construir`, `/testar <REQs>`, `/revisar [branch]`, `/corrigir`, `/retomar`
-- migrate: a preencher no PR 5
+- migrate: `cd apps/api && .venv/Scripts/python -m alembic upgrade head` (usa DATABASE_URL; o Dockerfile já roda antes de subir). Semente do e2e: `python -m app.cli semear-e2e`
 
 ## Pronto quando (disciplina)
 front + back + Postgres em produção; loop do agente explícito; evals rodando
