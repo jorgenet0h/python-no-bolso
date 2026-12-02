@@ -43,5 +43,5 @@ Estado curto. Atualize ao fim de cada PR ou sessão. Em outro computador: `scrip
 3. Sessão de testes separada: `scripts/worktree-testes` e `/testar <requisitos>` na pasta `../python-no-bolso-testes`.
 
 ## Datas
-- 12/12: congelar funcionalidades.
+- 14/12: congelar funcionalidades.
 - 17/12: entrega e apresentação.

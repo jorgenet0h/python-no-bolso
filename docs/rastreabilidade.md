@@ -51,9 +51,9 @@ requisito está no nome (`test_req_012_...`). Camadas: **api** (pytest), **web**
 | REQ-042 | O repositório deve ter evals que rodem o mesmo conjunto de casos em 2 ou mais modelos e... | `api` evals_rodam_o_mesmo_conjunto_em_2_ou_mais_modelos<br>`evals` evals/tests/metricas.py (bateria, executor, métricas) (50) | 51×pass | Também coberto por `evals/tests/test_metricas.py` |
 | REQ-043 | O CI deve rodar lint, testes e evals determinísticos a cada PR. | `api` ci_roda_lint_testes_e_evals_deterministicos | 1×pass | Conflito com a instrução de não rodar evals no CI (GAP-043) |
 | REQ-044 | O sistema deve expor `GET /health` com o status da API e do banco. | `api` health_banco_acessivel_responde_200_ok<br>`api` health_banco_inacessivel_responde_503_degraded | 2×A | Formato decidido em DISP-001; redação da SPEC proposta em spec-gaps seção 4 |
-| REQ-045 | (PROPOSTO, spec-gaps seção 5) Explicar meu erro: o agente explicador recebe o exercício... | `api` agente_explica_o_raciocinio_equivocado<br>`api` falha_do_agente_volta_a_explicacao_armazenada<br>`api` agente_recebe_exercicio_e_resposta_numerica_e_nao_tem_tool<br>`api` texto_livre_e_resposta_invalida_nao_chegam_ao_agente (9)<br>`api` exercicio_inexistente_devolve_404<br>`api` resposta_correta_nao_chama_o_agente | 14×A | Proposto: ainda não está na SPEC |
+| REQ-045 | Explicar meu erro: o agente explicador recebe o exercício... | `api` agente_explica_o_raciocinio_equivocado<br>`api` falha_do_agente_volta_a_explicacao_armazenada<br>`api` agente_recebe_exercicio_e_resposta_numerica_e_nao_tem_tool<br>`api` texto_livre_e_resposta_invalida_nao_chegam_ao_agente (9)<br>`api` exercicio_inexistente_devolve_404<br>`api` resposta_correta_nao_chama_o_agente | 14×A | Já está na SPEC.md |
 
-REQ-045 é **proposto** (ainda não está na SPEC.md); seus testes existem desde já.
+REQ-045 já está na SPEC.md; seus testes de API existem; no site ainda não há teste.
 
 ## Requisitos sem teste
 
