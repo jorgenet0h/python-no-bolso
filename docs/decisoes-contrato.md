@@ -66,3 +66,16 @@ era omissa. Passar prova que o contrato é satisfazível e coerente, não que é
 - **REQ-045 novo e ajustes em REQ-008, REQ-010, REQ-012, REQ-016 e REQ-026** (pares de indentação, `EXERCICIO_NAO_ENCONTRADO`, agente com a resposta do usuário, fuso de São Paulo, combinação única): redação proposta em `spec-gaps.md`, seção 5.
 - **`docs/arquitetura.md`, modelo de dados:** coluna `codigo_corrigido` em `exercicios` (D-07); enums de nível e tema.
 - **Estrutura do front:** o scaffold usa `apps/web/app`, as instruções desta sessão falavam em `apps/web/src` e D-29 propõe `apps/web/lib`. Decidir onde o código do front mora e alinhar `contrato.ts`.
+
+## montar_blocos (modo Montar código, 05/12)
+- **Sem migração de banco.** `exercicios.tipo` é VARCHAR(32) sem CHECK; blocos vão em `opcoes` (JSON), a
+  solução em `codigo` e o gabarito em `gabarito` (JSON). Nenhuma coluna nova (REQ-047 a 051). Provado por
+  `apps/api/tests/test_montar_blocos_migracao.py` (SQLite e Postgres, `alembic upgrade head` e `alembic check`).
+- **Gabarito e resposta** = linhas `[nível de indentação 0 a 3, índice de bloco, ...]`. `opcoes` aceita até 40 blocos
+  (os outros tipos seguem com até 6, agora regra dentro do `else` do schema).
+- **`codigo` é a solução**: a API não pode entregá-la ao cliente (REQ-004 se estende ao tipo; entra no PR da API).
+- **Risco já mapeado:** "Todos" em Praticar não pode sortear `montar_blocos`; o filtro padrão do `GET /exercicios`
+  precisa excluí-lo (PR da API, 07/12), antes do lote real no Neon.
+- `app/enums.py` e `app/validador.py` ainda não conhecem o tipo (rejeitam `montar_blocos`); entram com o gerador.
+- Alembic em SQLite passou a funcionar: `alembic/env.py` liga `SEM_CRIAR_TABELAS` (antes `app.models` criava as
+  tabelas no import e a migração falhava com "table already exists").

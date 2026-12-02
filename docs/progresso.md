@@ -19,6 +19,9 @@ Números da suíte e andamento por PR. O estado curto da sessão fica em `docs/c
 - **feat/web-modos (04/12):** menu de modos atrás de `NEXT_PUBLIC_MODO_BLOCOS` (desligada: app idêntico);
   spec EARS REQ-046 a 051 (`montar_blocos`); `apps/web/lib/modos.ts` e teste novo `modos.test.ts`.
   Web: 10 testes passam.
+- **feat/api-contrato-montar-blocos (05/12):** tipo `montar_blocos` no `exercicio.schema.json` (aditivo),
+  `contrato.py`/`contrato.ts` (constantes e exemplo), 12 testes novos. Sem migração de esquema; job `api-postgres` no CI.
+  API: 203 passam e 2 pulados.
 
 ## Limitações conhecidas
 - Explicações geradas não são validadas (uma citou a linha errada). Correção cortável.
