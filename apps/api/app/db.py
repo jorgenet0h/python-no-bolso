@@ -49,5 +49,6 @@ def get_session() -> Iterator[Session]:
 
 
 def criar_tabelas_sqlite() -> None:
-    if engine.dialect.name == "sqlite":
+    # O Alembic liga SEM_CRIAR_TABELAS para criar o esquema só pelas migrações (inclusive em SQLite).
+    if engine.dialect.name == "sqlite" and not os.environ.get("SEM_CRIAR_TABELAS"):
         Base.metadata.create_all(engine)

@@ -136,6 +136,27 @@ BASES = {
 }
 
 
+# Tipo do modo "Montar código" (REQ-047 a 051). Fica fora de TIPOS de propósito: os quatro tipos de
+# prática (REQ-001) e os testes que iteram sobre eles não mudam.
+TIPO_MONTAR_BLOCOS = "montar_blocos"
+BASES[TIPO_MONTAR_BLOCOS] = {
+    # `opcoes` = blocos (derivados da solução + iscas). `codigo` = solução, que NUNCA vai ao cliente.
+    # `gabarito` = linhas; cada linha é [nível de indentação, índice de bloco, ...] (REQ-049).
+    "enunciado": "Monte o código que imprime 0, 1 e 2, um por linha.",
+    "codigo": "for i in range(3):\n    print(i)",
+    "opcoes": ["for", "i", "in", "range(3)", ":", "print(i)", "while", "=="],
+    "gabarito": [[0, 0, 1, 2, 3, 4], [1, 5]],
+    "saida_esperada": "0\n1\n2\n",
+}
+
+
+def programa_montado(ex: dict, linhas: list | None = None) -> str:
+    """Programa montado a partir de linhas [nível, índice de bloco, ...] (por padrão, o gabarito)."""
+    # Exibição: blocos separados por espaço, sem espaço antes de ":".
+    return "\n".join("    " * l[0] + " ".join(ex["opcoes"][i] for i in l[1:]).replace(" :", ":")
+                     for l in (linhas or ex["gabarito"]))
+
+
 def exercicio_exemplo(tipo: str = "prever_saida", nivel: str = "iniciante",
                       tema: str = "variaveis", **extra) -> dict:
     """Exercício válido segundo o modelo de dados de docs/arquitetura.md.
