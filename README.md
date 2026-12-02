@@ -5,7 +5,7 @@ App web mobile-first para praticar lógica de Python em tempo picado.
 **Para quem:** dev júnior em busca de vaga que estuda na fila e no ônibus, muitas vezes só com o celular, e precisa manter a lógica afiada sem digitar código.
 **Como:** exercícios de 4 tipos (prever a saída, completar a lacuna, ordenar linhas, achar o bug) resolvidos só com toques. Um agente de IA gera os exercícios, e eles só entram no banco depois de **validados por execução real do código**. Quem errou pode pedir "explicar meu erro".
 
-- Demo: _(preencher com a URL do Vercel após o deploy)_
+- Demo: https://python-no-bolso.vercel.app (API: https://python-no-bolso-api.onrender.com/health)
 - Regras e comandos: [CLAUDE.md](CLAUDE.md) · Requisitos (EARS): [SPEC.md](SPEC.md) · Arquitetura: [docs/arquitetura.md](docs/arquitetura.md) · Segurança: [SECURITY.md](SECURITY.md)
 
 ## Onde está a IA
