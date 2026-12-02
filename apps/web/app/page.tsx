@@ -12,6 +12,7 @@ import {
   type Progresso,
 } from "../lib/api";
 import { obterDeviceId } from "../lib/device-id";
+import { MODO_BLOCOS_LIGADO, modoInicial, type Modo } from "../lib/modos";
 
 type Tela = "inicio" | "exercicio" | "progresso";
 type Par = [number, number]; // [índice da linha, nível de indentação 0 a 3]
@@ -19,6 +20,7 @@ type Resultado = { correta: boolean; explicacao: string };
 
 export default function Home() {
   const [tela, setTela] = useState<Tela>("inicio");
+  const [modo, setModo] = useState<Modo>(modoInicial());
   const [tipo, setTipo] = useState<string | undefined>(undefined);
   const [ex, setEx] = useState<Exercicio | null>(null);
   const [escolha, setEscolha] = useState<number | null>(null);
@@ -105,7 +107,26 @@ export default function Home() {
         </div>
       )}
 
-      {tela === "inicio" && (
+      {tela === "inicio" && modo === "menu" && (
+        <>
+          <p>Escolha como quer treinar.</p>
+          <button className="prim card" data-testid="modo-praticar" onClick={() => setModo("praticar")}>
+            Praticar
+          </button>
+          <button className="prim card" data-testid="modo-montar" onClick={() => setModo("montar")}>
+            Montar código
+          </button>
+        </>
+      )}
+
+      {tela === "inicio" && modo === "montar" && (
+        <>
+          <p data-testid="montar-em-breve">Montar código: as trilhas chegam em breve.</p>
+          <button data-testid="voltar-menu" onClick={() => setModo("menu")}>Voltar</button>
+        </>
+      )}
+
+      {tela === "inicio" && modo === "praticar" && (
         <>
           <p>Um exercício de lógica por vez, só com toques.</p>
           <div className="chips">
@@ -119,6 +140,9 @@ export default function Home() {
           <button className="prim" data-testid="iniciar" disabled={ocupado} onClick={iniciar}>
             Começar
           </button>
+          {MODO_BLOCOS_LIGADO && (
+            <button data-testid="voltar-menu" onClick={() => setModo("menu")}>Trocar de modo</button>
+          )}
         </>
       )}
 

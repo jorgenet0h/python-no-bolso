@@ -16,6 +16,9 @@ Números da suíte e andamento por PR. O estado curto da sessão fica em `docs/c
   DISP-002 recuperada em `docs/disputas.md`; rastreabilidade do REQ-045; congelamento em 14/12;
   `.claude/skills` com 2 skills. O log por passo do loop é o REQ-020 (teste `test_req_020_log_estruturado_por_passo`);
   o REQ-023 é a troca de provedor por configuração.
+- **feat/web-modos (04/12):** menu de modos atrás de `NEXT_PUBLIC_MODO_BLOCOS` (desligada: app idêntico);
+  spec EARS REQ-046 a 051 (`montar_blocos`); `apps/web/lib/modos.ts` e teste novo `modos.test.ts`.
+  Web: 10 testes passam.
 
 ## Limitações conhecidas
 - Explicações geradas não são validadas (uma citou a linha errada). Correção cortável.
