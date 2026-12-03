@@ -6,11 +6,11 @@ casos concretos nos dois sentidos, aceitar e rejeitar.
 """
 
 import pytest
-from app.blocos import ISCAS, derivar_blocos, montar_candidato
 
 from app import sandbox
 from app.agent.loop import gerar
-from app.validador import validar
+from app.blocos import ISCAS, derivar_blocos, montar_candidato
+from app.validador import gerar_montagem, validar
 from tests.contrato import ProvedorFalso, contar, listar, resposta_final
 
 
@@ -22,12 +22,13 @@ def bruto(codigo: str, saida: str, nivel: str = "intermediario", tema: str = "la
 
 
 def avaliar(codigo: str, saida: str, nivel: str = "intermediario", tema: str = "lacos"):
-    return validar(montar_candidato(bruto(codigo, saida, nivel, tema)), executor=sandbox.executar)
+    # Mesmo caminho do loop: se uma isca cria montagem alternativa, tenta outras iscas.
+    return gerar_montagem(bruto(codigo, saida, nivel, tema), executor=sandbox.executar)[1]
 
 
 FOR_PRINT = "for i in range(3):\n    print(i)"
 SE = "x = 5\nif x > 3:\n    print(x)"
-INDEPENDENTES = "a = 1\nb = 2\nprint(a + b)\nif a:\n    print(b)"
+INDEPENDENTES = "a = 1\nb = 2\nif a:\n    print(b)"  # trocar a e b não muda a saída
 
 
 # ------------------------------------------------------------ REQ-047: blocos vêm do tokenize
@@ -89,6 +90,25 @@ def test_req_048_aceita_atribuicao_seguida_de_if_porque_a_ordem_importa():
     assert res.aprovado, res.motivo
 
 
+def test_req_048_validar_direto_rejeita_if_x_mais_3_como_ambiguidade_causada_por_isca():
+    # Sem o retry, a variante 0 de iscas põe `+` no lugar de `>`: `if x + 3:` imprime o mesmo que
+    # `if x > 3:`. O validador tem de rejeitar isso como montagem alternativa.
+    res = validar(montar_candidato(bruto(SE, "5\n"), 0), executor=sandbox.executar)
+    assert not res.aprovado
+    assert res.motivo.startswith("isca ambígua") and "alternativa" in res.motivo
+    assert "if x + 3:" in res.motivo
+
+
+def test_req_048_isca_que_cria_alternativa_e_trocada_e_o_exercicio_e_aceito():
+    # O gerador não joga fora um bom exercício por causa de uma isca ruim: tenta outras iscas.
+    variante0 = montar_candidato(bruto(SE, "5\n"), 0)
+    cand, res = gerar_montagem(bruto(SE, "5\n"), executor=sandbox.executar)
+    assert res.aprovado, res.motivo
+    assert cand["opcoes"] != variante0["opcoes"]  # as iscas mudaram
+    da_solucao = [b for _, blocos in derivar_blocos(SE) for b in blocos]
+    assert "+" not in [o for o in cand["opcoes"] if o not in da_solucao]  # a isca ambígua saiu
+
+
 def test_req_048_aceita_uma_linha_for_com_print_no_iniciante():
     res = avaliar("for i in range(3): print(i)", "0\n1\n2\n", nivel="iniciante")
     assert res.aprovado, res.motivo
@@ -97,13 +117,13 @@ def test_req_048_aceita_uma_linha_for_com_print_no_iniciante():
 # ------------------------------------------------------------ REQ-048: rejeitar
 
 def test_req_048_rejeita_linhas_independentes_que_podem_trocar_de_ordem():
-    res = avaliar(INDEPENDENTES, "3\n2\n")
+    res = avaliar(INDEPENDENTES, "2\n")
     assert not res.aprovado
     assert "alternativa" in res.motivo
 
 
 def test_req_048_rejeita_atribuicoes_independentes_antes_de_prints():
-    res = avaliar("x = 1\ny = 2\nif x:\n    print(x)\nprint(y)", "1\n2\n")
+    res = avaliar("x = 3\ny = 4\nfor i in range(x):\n    print(y)", "4\n4\n4\n")
     assert not res.aprovado and "alternativa" in res.motivo
 
 
@@ -157,7 +177,7 @@ def test_req_047_loop_salva_exercicio_com_blocos_derivados_e_sem_confiar_no_mode
 
 
 def test_req_048_loop_rejeita_e_nao_salva_montagem_ambigua():
-    res = _gerar(ProvedorFalso([resposta_final(bruto(INDEPENDENTES, "3\n2\n"))]))
+    res = _gerar(ProvedorFalso([resposta_final(bruto(INDEPENDENTES, "2\n"))]))
     assert res.status == "rejeitado" and "alternativa" in res.motivo
     assert contar("Exercicio", "REQ-048") == 0
 
