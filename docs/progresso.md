@@ -22,6 +22,17 @@ Números da suíte e andamento por PR. O estado curto da sessão fica em `docs/c
 - **feat/api-contrato-montar-blocos (05/12):** tipo `montar_blocos` no `exercicio.schema.json` (aditivo),
   `contrato.py`/`contrato.ts` (constantes e exemplo), 12 testes novos. Sem migração de esquema; job `api-postgres` no CI.
   API: 203 passam e 2 pulados.
+- **feat/api-gerador-montar-blocos (06/12):** `app/blocos.py` (tokenize, iscas fixas, candidato),
+  validação por execução com prova de unicidade (`validador._validar_montar`), `gerar_montagem` (troca iscas
+  ruins), loop aceita `montar_blocos` (`TIPOS_GERADOR`; `TIPOS` intacto). 26 testes novos; API 229 passam, 2 pulados.
+  Commits de teste separados: `96b4fac` (testes antes do código) e `09efb9e` (correção de dados e do helper,
+  autorizada; nenhuma asserção enfraquecida).
+
+## Travas antes do lote real no Neon (09/12)
+1. PR de 07/12 mesclado: a API não entrega `codigo` de `montar_blocos` ao cliente e `montar_blocos` fica fora do
+   filtro "Todos" do `GET /exercicios`.
+2. Na revisão de 09/12, o subagente revisor confere se algum teste de REQ-047 a 051 foi afrouxado (git log e
+   diff dos arquivos `test_montar_blocos_*`: asserção removida, skip, xfail ou condição mais frouxa).
 
 ## Limitações conhecidas
 - Explicações geradas não são validadas (uma citou a linha errada). Correção cortável.
