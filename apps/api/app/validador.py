@@ -7,14 +7,30 @@ código por conta própria (via `executor`, injetado; em produção, `app.sandbo
 import ast
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from itertools import permutations
 
 from jsonschema import Draft202012Validator
 
-from app.enums import NIVEIS, TEMAS, TIPOS
+from app.blocos import (
+    ISCAS,
+    SolucaoInvalida,
+    derivar_blocos,
+    montar_candidato,
+    programa,
+    renderizar_linha,
+)
+from app.blocos import MAX_NIVEL as _MAX_NIVEL_BLOCOS
+from app.enums import NIVEIS, TEMAS, TIPO_MONTAR_BLOCOS, TIPOS_GERADOR
 
 MAX_PECAS = 6
 MAX_NIVEL = 3  # níveis de indentação em ordenar_linhas (D-06)
 MAX_EXECUCOES = 400  # teto de programas executados para provar a unicidade (D-08)
+MAX_BLOCOS = 40  # blocos (solucao + iscas) em montar_blocos
+VARIANTES_DE_ISCA = 5  # tentativas com iscas diferentes antes de desistir
+PREFIXO_ISCA = "isca ambígua"
+TIMEOUT_ALTERNATIVA_S = 1.0  # montagens alternativas que travam nao sao "razoaveis"
+# Tamanho que o nivel define em montar_blocos (REQ-050): (min. de linhas, max. de linhas).
+TAMANHO_POR_NIVEL = {"iniciante": (1, 1), "intermediario": (2, 4), "avancado": (5, 6)}
 
 SCHEMA = {
     "type": "object",
@@ -22,13 +38,13 @@ SCHEMA = {
     "required": ["tipo", "nivel", "tema", "enunciado", "codigo", "opcoes", "gabarito",
                  "saida_esperada", "explicacao", "explicacoes_por_opcao"],
     "properties": {
-        "tipo": {"enum": list(TIPOS)},
+        "tipo": {"enum": list(TIPOS_GERADOR)},
         "nivel": {"enum": list(NIVEIS)},
         "tema": {"enum": list(TEMAS)},
         "enunciado": {"type": "string", "minLength": 5, "maxLength": 500},
         "codigo": {"type": "string", "maxLength": 2000},
         "codigo_corrigido": {"type": "string", "minLength": 1, "maxLength": 2000},
-        "opcoes": {"type": "array", "minItems": 2, "maxItems": 6,
+        "opcoes": {"type": "array", "minItems": 2,
                    "items": {"type": "string", "minLength": 1, "maxLength": 200}},
         "gabarito": {"type": "array", "minItems": 1, "maxItems": 6},
         "saida_esperada": {"type": "string", "maxLength": 500},
@@ -39,13 +55,24 @@ SCHEMA = {
     "allOf": [
         {"if": {"properties": {"tipo": {"const": "achar_bug"}}},
          "then": {"required": ["codigo_corrigido"]}},
-        {"if": {"properties": {"tipo": {"const": "ordenar_linhas"}}},
-         "then": {"properties": {"gabarito": {"minItems": 2, "items": {
-             "type": "array", "minItems": 2, "maxItems": 2,
-             "prefixItems": [{"type": "integer", "minimum": 0, "maximum": 5},
-                             {"type": "integer", "minimum": 0, "maximum": MAX_NIVEL}]}}}},
-         "else": {"properties": {"gabarito": {"items": {"type": "integer", "minimum": 0,
-                                                         "maximum": 5}}}}},
+        # montar_blocos (REQ-047, 049): ate 40 blocos; gabarito = linhas [nivel, indice de bloco, ...].
+        # Nos demais tipos nada muda: ate MAX_PECAS opcoes e as regras de antes, dentro do else.
+        {"if": {"properties": {"tipo": {"const": TIPO_MONTAR_BLOCOS}}},
+         "then": {"properties": {"opcoes": {"maxItems": MAX_BLOCOS}, "gabarito": {"items": {
+             "type": "array", "minItems": 2, "maxItems": 20,
+             "prefixItems": [{"type": "integer", "minimum": 0, "maximum": _MAX_NIVEL_BLOCOS}],
+             "items": {"type": "integer", "minimum": 0, "maximum": MAX_BLOCOS - 1}}}}},
+         "else": {
+             "properties": {"opcoes": {"maxItems": MAX_PECAS}},
+             "allOf": [
+                 {"if": {"properties": {"tipo": {"const": "ordenar_linhas"}}},
+                  "then": {"properties": {"gabarito": {"minItems": 2, "items": {
+                      "type": "array", "minItems": 2, "maxItems": 2,
+                      "prefixItems": [{"type": "integer", "minimum": 0, "maximum": 5},
+                                      {"type": "integer", "minimum": 0, "maximum": MAX_NIVEL}]}}}},
+                  "else": {"properties": {"gabarito": {"items": {"type": "integer", "minimum": 0,
+                                                                  "maximum": 5}}}}},
+             ]}},
     ],
 }
 _VALIDADOR = Draft202012Validator(SCHEMA)
@@ -57,6 +84,7 @@ Executor = Callable[..., object]  # executor(codigo) -> objeto com ok, stdout, s
 class Resultado:
     aprovado: bool
     motivo: str | None = None
+    iscas_ruins: frozenset[str] = frozenset()  # montar_blocos: iscas que criam montagem alternativa
 
 
 def _reprovar(motivo: str) -> Resultado:
@@ -87,6 +115,10 @@ def checar_schema(candidato: object) -> str | None:
     if tipo == "ordenar_linhas":
         if sorted(p[0] for p in gab) != list(range(n)):
             return "schema: gabarito de ordenar_linhas não é uma permutação das peças"
+    elif tipo == TIPO_MONTAR_BLOCOS:
+        usados = [i for linha in gab for i in linha[1:]]
+        if any(i >= n for i in usados) or len(set(usados)) != len(usados):
+            return "schema: gabarito de montar_blocos usa bloco inexistente ou repetido"
     else:
         if len(gab) != 1 or not 0 <= gab[0] < n:
             return "schema: gabarito fora do intervalo das opções"
@@ -125,9 +157,9 @@ def _combinacoes(pecas: list[str]) -> Iterator[list[tuple[int, int]]]:
     yield from rec(set(), [])
 
 
-def _rodar(executor: Executor, codigo: str):
+def _rodar(executor: Executor, codigo: str, **kw):
     try:
-        return executor(codigo)
+        return executor(codigo, **kw)
     except Exception:  # noqa: BLE001 - falha do executor reprova, não derruba o chamador
         return None
 
@@ -163,7 +195,125 @@ def _validar_ordenar(ex: dict, executor: Executor, esperado: str) -> Resultado:
     return Resultado(True)
 
 
+def _validar_montar(ex: dict, executor: Executor, esperado: str) -> Resultado:
+    """montar_blocos (REQ-047, 048, 050): a solução executa e dá a saída afirmada, o tamanho bate com o
+    nível e não existe outra montagem razoável (testada executando as alternativas)."""
+    opcoes = ex["opcoes"]
+    linhas = [(lin[0], [opcoes[i] for i in lin[1:]]) for lin in ex["gabarito"]]
+    if linhas != derivar_blocos(ex["codigo"]):
+        return _reprovar("os blocos não correspondem à solução")
+    minimo, maximo = TAMANHO_POR_NIVEL[ex["nivel"]]
+    if not minimo <= len(linhas) <= maximo:
+        return _reprovar(
+            f"nível {ex['nivel']} pede de {minimo} a {maximo} linha(s); a solução tem {len(linhas)}")
+    if ex["nivel"] == "intermediario" and not any(nivel for nivel, _ in linhas):
+        return _reprovar("nível intermediario exige pelo menos uma linha com indentação")
+
+    base = programa(linhas)
+    for codigo in (ex["codigo"], base):
+        if not _confere(_rodar(executor, codigo), esperado):
+            return _reprovar("divergência: a solução não produz a saída afirmada")
+
+    usados = {i for lin in ex["gabarito"] for i in lin[1:]}
+    iscas = [opcoes[i] for i in range(len(opcoes)) if i not in usados]
+    vistos = {_chave(base)}
+    executados = 0
+
+    def veredito(codigo: str) -> Resultado | None:
+        """None: não é outra montagem válida. Resultado: reprova (alternativa válida ou ambíguo demais)."""
+        nonlocal executados
+        chave = _chave(codigo)
+        if chave is None or chave in vistos:
+            return None
+        vistos.add(chave)
+        executados += 1
+        if executados > MAX_EXECUCOES:
+            return _reprovar(f"mais de {MAX_EXECUCOES} montagens executáveis: ambíguo demais")
+        if _confere(_rodar(executor, codigo, timeout_s=TIMEOUT_ALTERNATIVA_S), esperado):
+            return _reprovar("montagem alternativa válida: " + codigo.replace("\n", " / ")[:120])
+        return None
+
+    # (a) outra ordem e outra indentação das linhas inteiras
+    pecas = [renderizar_linha(blocos) for _, blocos in linhas]
+    for combo in _combinacoes(pecas):
+        if (r := veredito(montar_programa(pecas, combo))) is not None:
+            return r
+    for k, (nivel, blocos) in enumerate(linhas):
+        # (b) outra ordem dos blocos dentro de uma linha
+        for perm in set(permutations(blocos)):
+            if (r := veredito(_com_linha(linhas, k, (nivel, list(perm))))) is not None:
+                return r
+    # (c) uma isca no lugar de um bloco da linha. O gerador troca as iscas ruins (gerar_montagem)
+    # em vez de jogar fora um exercício bom.
+    ruins, exemplo = _iscas_ruins(linhas, iscas, executor, esperado)
+    if ruins:
+        return Resultado(False, f"{PREFIXO_ISCA}: montagem alternativa válida: {exemplo}",
+                         frozenset(ruins))
+    return Resultado(True)
+
+
+def _iscas_ruins(linhas: list, candidatas: list[str], executor: Executor,
+                 esperado: str) -> tuple[set[str], str]:
+    """Iscas que, no lugar de um bloco, ainda produzem a saída esperada (montagem alternativa)."""
+    ruins: set[str] = set()
+    exemplo = ""
+    vistos = {_chave(programa(linhas))}
+    for k, (nivel, blocos) in enumerate(linhas):
+        for j in range(len(blocos)):
+            for isca in candidatas:
+                if isca in ruins:
+                    continue
+                codigo = _com_linha(linhas, k, (nivel, blocos[:j] + [isca] + blocos[j + 1:]))
+                chave = _chave(codigo)
+                if chave is None or chave in vistos:
+                    continue
+                vistos.add(chave)
+                if _confere(_rodar(executor, codigo, timeout_s=TIMEOUT_ALTERNATIVA_S), esperado):
+                    ruins.add(isca)
+                    exemplo = exemplo or codigo.replace("\n", " / ")[:120]
+    return ruins, exemplo
+
+
+def gerar_montagem(bruto: object, *, executor: Executor) -> tuple[object, Resultado]:
+    """Candidato montar_blocos completo e validado. Se uma isca cria montagem alternativa, tenta outras
+    iscas (até VARIANTES_DE_ISCA); ambiguidade da própria solução reprova de imediato."""
+    candidato = montar_candidato(bruto, 0)
+    resultado = validar(candidato, executor=executor)
+    if resultado.aprovado or not (resultado.motivo or "").startswith(PREFIXO_ISCA):
+        return candidato, resultado
+    # Uma isca criou alternativa: testa TODAS as iscas da lista fixa de uma vez e sorteia só entre as seguras.
+    linhas = derivar_blocos(bruto["codigo"])
+    da_solucao = {b for _, blocos in linhas for b in blocos}
+    ruins, _ = _iscas_ruins(linhas, [i for i in ISCAS if i not in da_solucao], executor,
+                            normalizar(bruto["saida_esperada"]))
+    excluir = frozenset(ruins) | resultado.iscas_ruins
+    for variante in range(1, VARIANTES_DE_ISCA):
+        candidato = montar_candidato(bruto, variante, excluir)
+        resultado = validar(candidato, executor=executor)
+        if resultado.aprovado or not (resultado.motivo or "").startswith(PREFIXO_ISCA):
+            break
+        excluir = excluir | resultado.iscas_ruins
+    return candidato, resultado
+
+
+def _com_linha(linhas: list, k: int, nova: tuple) -> str:
+    return programa(linhas[:k] + [nova] + linhas[k + 1:])
+
+
+def _chave(codigo: str) -> str | None:
+    """Programas com a mesma árvore sintática são a mesma montagem; ilegíveis não contam."""
+    try:
+        return ast.dump(ast.parse(codigo))
+    except (SyntaxError, ValueError, RecursionError):
+        return None
+
+
 def validar(candidato: object, *, executor: Executor) -> Resultado:
+    if isinstance(candidato, dict) and candidato.get("tipo") == TIPO_MONTAR_BLOCOS:
+        try:
+            derivar_blocos(candidato.get("codigo"))
+        except SolucaoInvalida as e:
+            return _reprovar(f"solução: {e}")
     motivo = checar_schema(candidato)
     if motivo:
         return _reprovar(motivo)
@@ -172,6 +322,9 @@ def validar(candidato: object, *, executor: Executor) -> Resultado:
 
     if tipo == "ordenar_linhas":
         return _validar_ordenar(candidato, executor, esperado)
+
+    if tipo == TIPO_MONTAR_BLOCOS:
+        return _validar_montar(candidato, executor, esperado)
 
     if tipo == "achar_bug":
         if candidato["codigo"].strip() == candidato["codigo_corrigido"].strip():
