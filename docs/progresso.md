@@ -27,6 +27,11 @@ Números da suíte e andamento por PR. O estado curto da sessão fica em `docs/c
   ruins), loop aceita `montar_blocos` (`TIPOS_GERADOR`; `TIPOS` intacto). 26 testes novos; API 229 passam, 2 pulados.
   Commits de teste separados: `96b4fac` (testes antes do código) e `09efb9e` (correção de dados e do helper,
   autorizada; nenhuma asserção enfraquecida).
+- **feat/api-montar-blocos-correcao (07/12):** `GET /exercicios` não devolve a solução de `montar_blocos`, aceita
+  `tipo=montar_blocos` e deixa o tipo fora de "Todos"; `POST /respostas` corrige linha a linha pelo texto dos blocos
+  (`correcao.corrigir_montagem`), com `linhas` e `dica` fixas, sem executar nada. Spec do REQ-049 detalhada.
+  Teste novo `test_montar_blocos_api.py` (commit `cd49497`, antes do código); nenhum teste existente editado.
+  API: 259 passam e 2 pulados.
 
 ## Travas antes do lote real no Neon (09/12)
 1. PR de 07/12 mesclado: a API não entrega `codigo` de `montar_blocos` ao cliente e `montar_blocos` fica fora do
