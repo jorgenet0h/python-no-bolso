@@ -5,9 +5,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
-from app.correcao import esta_correta, ler_corpo, validar_resposta
+from app.correcao import corrigir_montagem, esta_correta, ler_corpo, validar_resposta
 from app.db import get_session
 from app.deps import device_id
+from app.enums import TIPO_MONTAR_BLOCOS
 from app.errors import ExercicioNaoEncontrado
 from app.models import Exercicio, Tentativa
 
@@ -26,6 +27,13 @@ def responder(corpo: Annotated[dict, Depends(_corpo)], device: Annotated[str, De
         raise ExercicioNaoEncontrado()
     resposta = corpo["resposta"]
     validar_resposta(ex.tipo, len(ex.opcoes), resposta)
+
+    if ex.tipo == TIPO_MONTAR_BLOCOS:
+        resultado = corrigir_montagem(ex.opcoes, ex.gabarito, resposta)
+        sessao.add(Tentativa(device_id=device, exercicio_id=ex.id, resposta=resposta,
+                             correta=resultado["correta"]))
+        sessao.commit()
+        return {**resultado, "explicacao": ex.explicacao}
 
     correta = esta_correta(ex.gabarito, resposta)
     sessao.add(Tentativa(device_id=device, exercicio_id=ex.id, resposta=resposta, correta=correta))

@@ -8,13 +8,13 @@ from sqlalchemy.orm import Session
 
 from app.db import get_session
 from app.deps import device_id
-from app.enums import NIVEIS, TEMAS, TIPOS
+from app.enums import NIVEIS, TEMAS, TIPO_MONTAR_BLOCOS, TIPOS, TIPOS_GERADOR
 from app.errors import FiltroInvalido, SemExercicio
 from app.models import Exercicio, Tentativa
 
 router = APIRouter()
 
-_PERMITIDOS = {"tipo": TIPOS, "nivel": NIVEIS, "tema": TEMAS}
+_PERMITIDOS = {"tipo": TIPOS_GERADOR,"nivel": NIVEIS, "tema": TEMAS}
 
 
 def _filtros(request: Request) -> dict[str, str]:
@@ -32,8 +32,10 @@ def _filtros(request: Request) -> dict[str, str]:
 
 def _publico(ex: Exercicio) -> dict:
     # Só estes campos saem; gabarito, saida_esperada e explicações ficam no servidor (REQ-004).
+    # Em montar_blocos `codigo` é a solução: nunca sai (REQ-004); os blocos saem em `opcoes`.
+    codigo = None if ex.tipo == TIPO_MONTAR_BLOCOS else ex.codigo
     return {"id": str(ex.id), "tipo": ex.tipo, "nivel": ex.nivel, "tema": ex.tema,
-            "enunciado": ex.enunciado, "codigo": ex.codigo, "opcoes": ex.opcoes}
+            "enunciado": ex.enunciado, "codigo": codigo, "opcoes": ex.opcoes}
 
 
 @router.get("/exercicios")
@@ -43,6 +45,8 @@ def obter_exercicio(request: Request, device: Annotated[str, Depends(device_id)]
     base = select(Exercicio).where(Exercicio.status == "validado")
     for campo, valor in filtros.items():
         base = base.where(getattr(Exercicio, campo) == valor)
+    if "tipo" not in filtros:
+        base = base.where(Exercicio.tipo.in_(TIPOS))  # "Todos" é só Praticar (REQ-001)
 
     # Prioriza os que o aparelho ainda não acertou; se não sobrar nenhum, repete (D-13).
     acertados = select(Tentativa.exercicio_id).where(
