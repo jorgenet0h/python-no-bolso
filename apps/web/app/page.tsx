@@ -13,6 +13,7 @@ import {
 } from "../lib/api";
 import { obterDeviceId } from "../lib/device-id";
 import { MODO_BLOCOS_LIGADO, modoInicial, type Modo } from "../lib/modos";
+import MontarCodigo from "./montar-codigo";
 
 type Tela = "inicio" | "exercicio" | "progresso";
 type Par = [number, number]; // [índice da linha, nível de indentação 0 a 3]
@@ -120,10 +121,7 @@ export default function Home() {
       )}
 
       {tela === "inicio" && modo === "montar" && (
-        <>
-          <p data-testid="montar-em-breve">Montar código: as trilhas chegam em breve.</p>
-          <button data-testid="voltar-menu" onClick={() => setModo("menu")}>Voltar</button>
-        </>
+        <MontarCodigo executar={executar} ocupado={ocupado} onVoltar={() => setModo("menu")} />
       )}
 
       {tela === "inicio" && modo === "praticar" && (
