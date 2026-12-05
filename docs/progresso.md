@@ -32,6 +32,10 @@ Números da suíte e andamento por PR. O estado curto da sessão fica em `docs/c
   (`correcao.corrigir_montagem`), com `linhas` e `dica` fixas, sem executar nada. Spec do REQ-049 detalhada.
   Teste novo `test_montar_blocos_api.py` (commit `cd49497`, antes do código); nenhum teste existente editado.
   API: 259 passam e 2 pulados.
+- **feat/web-tela-montar-codigo (08/12):** tela do modo Montar atrás da flag: lista de trilhas (tema) com escolha de
+  nível, toque nos blocos, nova linha, indentar, desfazer, limpar, correção por linha com dica (REQ-049 a 051).
+  Lógica pura em `lib/montagem.ts`, tela em `app/montar-codigo.tsx`, `obterMontagem`/`responderMontagem` em `lib/api.ts`.
+  Teste novo `montagem.test.ts` (commit `42014ec`, antes do código); nenhum teste existente editado. Web: 29 passam.
 
 ## Travas antes do lote real no Neon (09/12)
 1. PR de 07/12 mesclado: a API não entrega `codigo` de `montar_blocos` ao cliente e `montar_blocos` fica fora do

@@ -40,7 +40,7 @@ export type Exercicio = {
   nivel: string;
   tema: string;
   enunciado: string;
-  codigo: string;
+  codigo: string | null; // nulo em montar_blocos: ali `codigo` seria a solução
   opcoes: string[];
 };
 export type Progresso = {
@@ -60,6 +60,20 @@ export const obterExercicio = (tipo?: string) =>
   chamarApi<Exercicio>(`/exercicios${tipo ? `?tipo=${encodeURIComponent(tipo)}` : ""}`);
 export const responder = (exercicio_id: string, resposta: unknown[]) =>
   chamarApi<{ correta: boolean; explicacao: string }>("/respostas", {
+    method: "POST",
+    body: JSON.stringify({ exercicio_id, resposta }),
+  });
+// Modo "Montar código": o exercício vem com `opcoes` = blocos e sem a solução (REQ-004).
+export const obterMontagem = (tema: string, nivel: string) =>
+  chamarApi<Exercicio>(`/exercicios?${new URLSearchParams({ tipo: "montar_blocos", tema, nivel })}`);
+export type ResultadoMontagem = {
+  correta: boolean;
+  explicacao: string;
+  linhas: boolean[]; // um por linha enviada
+  dica: string | null; // sobre a primeira linha errada (REQ-049)
+};
+export const responderMontagem = (exercicio_id: string, resposta: number[][]) =>
+  chamarApi<ResultadoMontagem>("/respostas", {
     method: "POST",
     body: JSON.stringify({ exercicio_id, resposta }),
   });
