@@ -2,23 +2,21 @@
 
 Estado curto. Atualize ao fim de cada PR ou sessão. Em outro computador: `scripts/setup` e depois `/retomar`.
 
-## Onde parei (2026-12-07)
-- `main` = 8fae6a3. Mesclados e com CI verde: #21 a #24 e #25 (API do modo Montar: `GET /exercicios` sem `codigo` de
-  `montar_blocos`, filtro `tipo=montar_blocos`, fora do "Todos"; `POST /respostas` corrige linha a linha).
-  Tag `mvp-estavel` = produção antes do modo Montar código. Produção intacta.
-- Contrato da API para a tela (aprovado): resposta é lista de linhas `[nível, índice de bloco, ...]` (só inteiros,
-  nível 0 a 3, cada bloco uma vez). Retorno: `{correta, explicacao, linhas: [bool por linha enviada], dica: str|null}`.
-  `GET /exercicios?tipo=montar_blocos[&tema=..&nivel=..]` traz `opcoes` = blocos e `codigo` nulo.
-- Próximo (08/12): PR da tela do modo Montar, branch `feat/web-tela-montar-codigo`: lista de trilhas (um tema cada,
-  REQ-050), toque nos blocos, nova linha, indentar, desfazer, limpar (REQ-051), envio e feedback por linha com dica
-  (REQ-049). Atrás da flag `NEXT_PUBLIC_MODO_BLOCOS` (desligada = app idêntico). Testes novos antes, em commit separado.
-- Travas antes do lote real no Neon (09/12): o subagente revisor (só leitura) confere se algum teste de REQ-047 a 051
-  foi afrouxado (git log/diff de `test_montar_blocos_*`: asserção removida, skip, xfail, condição mais frouxa). O commit
-  `09efb9e` já foi explicado. Não gerar lote real antes disso.
-- Atenção: o validador executa até 400 montagens alternativas por exercício (1 s de timeout cada).
-- Plano restante: 09/12 lote real + revisão, 10/12 ligar a flag em produção (clique do dono, exige redeploy) + e2e,
-  11/12 explicações/enunciados (cortável), 12/12 evals reais, 13/12 design, 14/12 congelar, 15/12 guia + vídeo,
-  18 a 21/12 relatório individual.
+## Onde parei (2026-12-08, sessão encerrada)
+- `main` = eb9f7eb. Mesclados e com CI verde: #21 a #24, #25 (API do modo Montar), #26 (docs) e #27 (tela do modo
+  Montar: trilhas, blocos, nova linha, indentar, desfazer, limpar, correção por linha com dica). Tag `mvp-estavel` =
+  produção antes do modo Montar código. Produção intacta; a flag `NEXT_PUBLIC_MODO_BLOCOS` segue desligada.
+- A tela NÃO foi vista rodando no navegador (só testes, lint e build). Antes de ligar a flag: subir API + banco
+  semeado e abrir com `NEXT_PUBLIC_MODO_BLOCOS=1`.
+- Nada em andamento. `.env` local ainda sem `DATABASE_URL`, `MODEL_PROVIDER` e `MODEL_NAME` (chaves Gemini/Groq ok).
+- Próximo (09/12), lote real no Neon, NESTA ORDEM:
+  1. Subagente revisor (só leitura) confere se algum teste de REQ-047 a 051 foi afrouxado: git log/diff de
+     `test_montar_blocos_*` e `montagem.test.ts` (asserção removida, skip, xfail, condição mais frouxa). O commit
+     `09efb9e` já foi explicado. Só depois disso gerar o lote.
+  2. Gerar o lote real (`python -m app.cli gerar ...`, tipo `montar_blocos`), por tema e nível; revisar os aprovados.
+     O validador executa até 400 montagens alternativas por exercício (1 s cada): leva alguns segundos por exercício.
+- Plano restante: 10/12 ligar a flag em produção (clique do dono, exige redeploy) + e2e, 11/12 explicações/enunciados
+  (cortável), 12/12 evals reais, 13/12 design, 14/12 congelar, 15/12 guia + vídeo, 18 a 21/12 relatório individual.
 
 ## Estado atual (2026-12-04)
 - Fase final: modo "Montar código" (tipo `montar_blocos`) atrás da flag `NEXT_PUBLIC_MODO_BLOCOS`. Tag `mvp-estavel` = produção antes dele.
