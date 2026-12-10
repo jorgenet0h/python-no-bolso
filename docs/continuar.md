@@ -3,9 +3,9 @@
 Estado curto. Atualize ao fim de cada PR ou sessão. Em outro computador: `scripts/setup` e depois `/retomar`.
 
 ## Onde parei (2026-12-09, noite)
-- `main` = 82a3cd1 (#28). PR #29 ABERTO (`feat/prompt-montar-blocos`, 2 commits: 93d23a5 e 50a1b97): só o texto do prompt do
-  `montar_blocos` em `apps/api/app/agent/loop.py`. CI estava pendente ao abrir; mesclar só com CI verde (decisão do dono).
-  Enquanto o #29 não for mesclado, gerar lote exige estar nessa branch (a `main` tem o prompt antigo).
+- PR #29 (`feat/prompt-montar-blocos`, commits 93d23a5 e 50a1b97) MESCLADO na `main` com CI verde: só o texto do prompt do
+  `montar_blocos` em `apps/api/app/agent/loop.py`. A `main` já gera lote com o prompt novo (não precisa mais da branch).
+  Este PR de docs (#30) é o seguinte; depois dele a `main` = último merge. Conferir com `git log origin/main`.
 - Revisão de testes de REQ-047 a 051 FEITA: nada afrouxado (ver `docs/progresso.md`). DISP-003 (schema de evals alterado de
   forma aditiva) aguarda confirmação do dono.
 - Tela do modo Montar vista rodando (API local em SQLite + `NEXT_PUBLIC_MODO_BLOCOS=1`); os servidores foram encerrados.
@@ -21,7 +21,7 @@ Estado curto. Atualize ao fim de cada PR ou sessão. Em outro computador: `scrip
   "confira com executar_python" no prompt gera JSON inválido (HTTP 400); o teste `test_req_021_...so_recebe_enums` proíbe o
   texto `range(3)` no prompt. `gerar_lote` não deduplica (DISP-002): conferir duplicatas depois de cada lote.
 - Próximo, NESTA ORDEM:
-  1. Esperar o CI do #29 e o dono mesclar; depois o `main` já gera com o prompt novo.
+  1. FEITO: #29 mesclado, a `main` gera com o prompt novo. Em outro computador: `git pull` na `main` antes de gerar.
   2. Ligar `NEXT_PUBLIC_MODO_BLOCOS` em produção (clique do dono na Vercel, exige redeploy) e rodar o e2e.
   3. Opcional: mais exercícios (mínimo 4 por combinação), duplicatas conferidas; variáveis/erros só se o prompt melhorar.
   4. Possível PR futuro: deduplicar no `gerar_lote` e proibir `:=`/`;` no validador (hoje só o prompt).
