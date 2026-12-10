@@ -2,22 +2,31 @@
 
 Estado curto. Atualize ao fim de cada PR ou sessão. Em outro computador: `scripts/setup` e depois `/retomar`.
 
-## Onde parei (2026-12-08, sessão encerrada)
-- `main` = eb9f7eb. Mesclados e com CI verde: #21 a #24, #25 (API do modo Montar), #26 (docs) e #27 (tela do modo
-  Montar: trilhas, blocos, nova linha, indentar, desfazer, limpar, correção por linha com dica). Tag `mvp-estavel` =
-  produção antes do modo Montar código. Produção intacta; a flag `NEXT_PUBLIC_MODO_BLOCOS` segue desligada.
-- A tela NÃO foi vista rodando no navegador (só testes, lint e build). Antes de ligar a flag: subir API + banco
-  semeado e abrir com `NEXT_PUBLIC_MODO_BLOCOS=1`.
-- Nada em andamento. `.env` local ainda sem `DATABASE_URL`, `MODEL_PROVIDER` e `MODEL_NAME` (chaves Gemini/Groq ok).
-- Próximo (09/12), lote real no Neon, NESTA ORDEM:
-  1. Subagente revisor (só leitura) confere se algum teste de REQ-047 a 051 foi afrouxado: git log/diff de
-     `test_montar_blocos_*` e `montagem.test.ts` (asserção removida, skip, xfail, condição mais frouxa). O commit
-     `09efb9e` já foi explicado. Só depois disso gerar o lote.
-  2. Gerar o lote real (`python -m app.cli gerar ...`, tipo `montar_blocos`), por tema e nível; revisar os aprovados.
-     O validador executa até 400 montagens alternativas por exercício (1 s cada): leva alguns segundos por exercício.
-- Plano restante: 10/12 ligar a flag em produção (clique do dono, exige redeploy) + e2e, 11/12 explicações/enunciados
-  (cortável), 12/12 evals reais, 13/12 design, 14/12 congelar, 15/12 guia + vídeo, 18 a 21/12 relatório individual.
-
+## Onde parei (2026-12-09, noite)
+- `main` = 82a3cd1 (#28). PR #29 ABERTO (`feat/prompt-montar-blocos`, 2 commits: 93d23a5 e 50a1b97): só o texto do prompt do
+  `montar_blocos` em `apps/api/app/agent/loop.py`. CI estava pendente ao abrir; mesclar só com CI verde (decisão do dono).
+  Enquanto o #29 não for mesclado, gerar lote exige estar nessa branch (a `main` tem o prompt antigo).
+- Revisão de testes de REQ-047 a 051 FEITA: nada afrouxado (ver `docs/progresso.md`). DISP-003 (schema de evals alterado de
+  forma aditiva) aguarda confirmação do dono.
+- Tela do modo Montar vista rodando (API local em SQLite + `NEXT_PUBLIC_MODO_BLOCOS=1`); os servidores foram encerrados.
+  Para rever: banco local semeado por script fora do repo, ou gerar no Neon e usar a API de produção.
+- Ambiente local pronto neste computador: clone em `C:\Users\jorge\python-no-bolso`, venv 3.12, `.env` preenchido (Neon,
+  Gemini, Groq). O código NÃO carrega o `.env` sozinho: exportar as variáveis no processo antes de `python -m app.cli ...`.
+- Lote real no Neon (modelo `openai/gpt-oss-120b`, provedor groq; o flash-lite do Gemini deu 0/12 e o 3.5-flash dava 503):
+  20 exercícios `montar_blocos` validados, sem duplicatas exatas: iniciante/strings 4; intermediário: condicionais 3,
+  dicionários 3, funções 3, laços 3, listas 4. Vazios: variáveis e erros (alternativa de montagem quase sempre existe, REQ-048)
+  e condicionais/iniciante (1 linha não comporta a condição). Arquivados (status `arquivado`, nada apagado): `a = 5; print(a)`,
+  `else: print(...)`, 2x `print(x:=5)` e 3 duplicatas (2x `quadrado`, `range(5)`): 7 no total.
+- Limites aprendidos: Groq 8000 tokens/min (429 em rajada: pausar 30 s entre combinações); no modo JSON do Groq a frase
+  "confira com executar_python" no prompt gera JSON inválido (HTTP 400); o teste `test_req_021_...so_recebe_enums` proíbe o
+  texto `range(3)` no prompt. `gerar_lote` não deduplica (DISP-002): conferir duplicatas depois de cada lote.
+- Próximo, NESTA ORDEM:
+  1. Esperar o CI do #29 e o dono mesclar; depois o `main` já gera com o prompt novo.
+  2. Ligar `NEXT_PUBLIC_MODO_BLOCOS` em produção (clique do dono na Vercel, exige redeploy) e rodar o e2e.
+  3. Opcional: mais exercícios (mínimo 4 por combinação), duplicatas conferidas; variáveis/erros só se o prompt melhorar.
+  4. Possível PR futuro: deduplicar no `gerar_lote` e proibir `:=`/`;` no validador (hoje só o prompt).
+- Plano restante: 10/12 ligar a flag em produção + e2e, 11/12 explicações/enunciados (cortável), 12/12 evals reais,
+  13/12 design, 14/12 congelar, 15/12 guia + vídeo, 17/12 entrega, 18 a 21/12 relatório individual.
 ## Estado atual (2026-12-04)
 - Fase final: modo "Montar código" (tipo `montar_blocos`) atrás da flag `NEXT_PUBLIC_MODO_BLOCOS`. Tag `mvp-estavel` = produção antes dele.
 - Feitos: PR #21 (correções), PR de modos (spec REQ-046 a 051). Próximo: testes novos, contrato aditivo, gerador, API, tela. Ver `docs/progresso.md`.
