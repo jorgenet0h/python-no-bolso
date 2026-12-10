@@ -36,12 +36,23 @@ Números da suíte e andamento por PR. O estado curto da sessão fica em `docs/c
   nível, toque nos blocos, nova linha, indentar, desfazer, limpar, correção por linha com dica (REQ-049 a 051).
   Lógica pura em `lib/montagem.ts`, tela em `app/montar-codigo.tsx`, `obterMontagem`/`responderMontagem` em `lib/api.ts`.
   Teste novo `montagem.test.ts` (commit `42014ec`, antes do código); nenhum teste existente editado. Web: 29 passam.
+- **feat/prompt-montar-blocos (09/12, PR #29):** prompt do `montar_blocos` com a contagem de blocos (chamada de 1 argumento = 1
+  bloco; `range(1, 6)` estoura o limite de 8), proibição de `;`, de corpo na mesma linha e de `:=`, exemplos e regra de `>`/`<`
+  para condicionais. Antes: 0/12 (gemini-3.1-flash-lite) e 2/7 com truques de estilo (gpt-oss-120b). Depois: condicionais 3/8;
+  variáveis 0/9 (montagem alternativa, REQ-048). A/B no Groq: a frase "confira com executar_python" dava HTTP 400 em 4 de 6
+  chamadas. Só texto do prompt; spec e validador não mudam. API: 259 passam e 2 pulados.
+- **Lote real (09/12, só dados no Neon):** 20 exercícios `montar_blocos` validados (detalhes em `docs/continuar.md`); 7
+  arquivados por estilo ruim ou duplicata. Nenhuma linha de código nem de teste mudou.
 
 ## Travas antes do lote real no Neon (09/12)
 1. PR de 07/12 mesclado: a API não entrega `codigo` de `montar_blocos` ao cliente e `montar_blocos` fica fora do
    filtro "Todos" do `GET /exercicios`.
-2. Na revisão de 09/12, o subagente revisor confere se algum teste de REQ-047 a 051 foi afrouxado (git log e
-   diff dos arquivos `test_montar_blocos_*`: asserção removida, skip, xfail ou condição mais frouxa).
+2. **FEITA (09/12):** revisão (só leitura) de `test_montar_blocos_*`, `montagem.test.ts` e `modos.test.ts` contra a tag
+   `mvp-estavel`: nenhum skip, xfail, `.only` ou `.todo`; só inclusões em `contrato.py`, `contrato.ts` e `modos.test.ts`;
+   `test_montar_blocos_api.py` e `montagem.test.ts` nunca foram editados depois de criados; a única remoção é o
+   `09efb9e` (dados e helper, asserções mantidas). Resíduo: o caso de atribuições independentes antes de prints
+   mudou de programa (`x=3`, `y=4`, `for`), mas testa a mesma regra. `evals/exercicio.schema.json` foi alterado de
+   forma aditiva (ver DISP-003).
 
 ## Limitações conhecidas
 - Explicações geradas não são validadas (uma citou a linha errada). Correção cortável.
