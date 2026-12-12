@@ -48,8 +48,10 @@ a, .link { color:var(--azul-esc); }
 .taxa .barra i { display:block; height:100%; background:var(--amarelo); border-radius:99px; }
 
 /* Faixa de feedback: sobe do rodapé depois de responder. */
-.faixa { position:sticky; bottom:0; margin:8px -16px -120px; padding:16px; display:flex; flex-direction:column; gap:10px;
-  border-top:2px solid; animation:sobe .22s ease-out; }
+.faixa { position:fixed; left:0; right:0; bottom:0; z-index:10; display:flex; flex-direction:column; gap:10px;
+  padding:16px max(16px, calc(50% - 264px)) calc(16px + env(safe-area-inset-bottom)); border-top:2px solid;
+  animation:sobe .22s ease-out; }
+main:has(.faixa) { padding-bottom:320px; } /* espaço para a faixa não cobrir o conteúdo */
 .faixa.certo { background:var(--ok-bg); border-color:#a8e3b6; }
 .faixa.errado { background:var(--err-bg); border-color:#f3b3b3; }
 .faixa [data-testid="resultado"] { font-size:20px; font-weight:900; }
@@ -57,3 +59,5 @@ a, .link { color:var(--azul-esc); }
 .faixa.errado .prim { background:var(--err); border-color:#a82a2a; }
 @keyframes sobe { from { transform:translateY(40px); opacity:0; } to { transform:none; opacity:1; } }
 @media (prefers-reduced-motion: reduce) { .faixa { animation:none; } button { transition:none; } }
+
+.prim small { font-size:14px; font-weight:700; opacity:.85; }

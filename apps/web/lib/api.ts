@@ -66,6 +66,9 @@ export const responder = (exercicio_id: string, resposta: unknown[]) =>
 // Modo "Montar código": o exercício vem com `opcoes` = blocos e sem a solução (REQ-004).
 export const obterMontagem = (tema: string, nivel: string) =>
   chamarApi<Exercicio>(`/exercicios?${new URLSearchParams({ tipo: "montar_blocos", tema, nivel })}`);
+// Quais trilhas (tema + nível) têm exercício hoje (REQ-052).
+export type TrilhaDisponivel = { tema: string; nivel: string; total: number };
+export const obterTrilhas = () => chamarApi<{ trilhas: TrilhaDisponivel[] }>("/trilhas").then((r) => r.trilhas);
 export type ResultadoMontagem = {
   correta: boolean;
   explicacao: string;

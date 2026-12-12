@@ -15,7 +15,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app import models, ratelimit  # noqa: F401  (models registra as tabelas)
 from app.db import get_session
 from app.errors import ErroDominio, Indisponivel, RespostaInvalida
-from app.routes import exercicios, explicacoes, progresso, respostas
+from app.routes import exercicios, explicacoes, progresso, respostas, trilhas
 
 log = logging.getLogger("app")
 
@@ -24,6 +24,7 @@ app.include_router(exercicios.router)
 app.include_router(respostas.router)
 app.include_router(explicacoes.router)
 app.include_router(progresso.router)
+app.include_router(trilhas.router)
 
 HEALTH_OK = {"status": "ok", "db": "ok"}
 HEALTH_DEGRADADO = {"status": "degraded", "db": "erro"}
