@@ -2,6 +2,12 @@
 
 Estado curto. Atualize ao fim de cada PR ou sessão. Em outro computador: `scripts/setup` e depois `/retomar`.
 
+## Design (2026-12-12, branch `feat/web-visual-duolingo`)
+- Visual do web trocado para tema claro estilo Duolingo (Nunito, botões 3D, mascote cobrinha, faixa de feedback,
+  tiles de progresso). Só estilo e marcação; `data-testid` mantidos, sem mudança de comportamento.
+- Verificado: lint, vitest e build. NÃO verificado: e2e Playwright e as telas de exercício no navegador.
+- Fora de escopo (exigiria REQ na SPEC): barra de progresso da lição, meta diária. Modo escuro também ficou de fora.
+
 ## Onde parei (2026-12-09, noite)
 - PR #29 (`feat/prompt-montar-blocos`, commits 93d23a5 e 50a1b97) MESCLADO na `main` com CI verde: só o texto do prompt do
   `montar_blocos` em `apps/api/app/agent/loop.py`. A `main` já gera lote com o prompt novo (não precisa mais da branch).
