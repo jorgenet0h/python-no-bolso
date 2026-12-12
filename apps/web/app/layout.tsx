@@ -1,9 +1,10 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import { Nunito } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
-const nunito = Nunito({ subsets: ["latin"], weight: ["600", "700", "800", "900"], variable: "--fonte", display: "swap" });
+// Nunito (OFL) embutida no repo: o build não depende de rede para baixar a fonte do Google.
+const nunito = localFont({ src: "./fonts/Nunito-latin.woff2", weight: "600 900", variable: "--fonte", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Python no Bolso",
