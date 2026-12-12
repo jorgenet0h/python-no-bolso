@@ -1,7 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { obterMontagem, responderMontagem, type Exercicio, type ResultadoMontagem } from "../lib/api";
+import { useEffect, useState } from "react";
+import {
+  obterMontagem,
+  obterTrilhas,
+  responderMontagem,
+  type Exercicio,
+  type ResultadoMontagem,
+  type TrilhaDisponivel,
+} from "../lib/api";
 import {
   NIVEIS_MONTAR,
   TRILHAS,
@@ -29,6 +36,12 @@ export default function MontarCodigo({ executar, ocupado, onVoltar }: Props) {
   const [m, setM] = useState(montagemVazia);
   const [resultado, setResultado] = useState<ResultadoMontagem | null>(null);
 
+  // REQ-052: undefined = carregando; null = a consulta falhou (mostra todas as trilhas, como antes).
+  const [disponiveis, setDisponiveis] = useState<TrilhaDisponivel[] | null | undefined>(undefined);
+  useEffect(() => {
+    obterTrilhas().then(setDisponiveis, () => setDisponiveis(null));
+  }, []);
+
   const abrir = (t: string) =>
     executar(async () => {
       const novo = await obterMontagem(t, nivel);
@@ -49,6 +62,8 @@ export default function MontarCodigo({ executar, ocupado, onVoltar }: Props) {
     });
 
   if (!ex || tema === null) {
+    const total = (t: string) => disponiveis?.find((d) => d.tema === t && d.nivel === nivel)?.total;
+    const visiveis = disponiveis === null ? TRILHAS : TRILHAS.filter((t) => (total(t.tema) ?? 0) > 0);
     return (
       <>
         <p>Escolha uma trilha e o tamanho do que vai montar.</p>
@@ -61,10 +76,17 @@ export default function MontarCodigo({ executar, ocupado, onVoltar }: Props) {
           ))}
         </div>
         <p data-testid="nivel-tamanho">{NIVEIS_MONTAR.find((n) => n.nivel === nivel)?.tamanho}</p>
-        {TRILHAS.map((t) => (
+        {disponiveis === undefined && <p data-testid="trilhas-carregando">Carregando trilhas…</p>}
+        {disponiveis !== undefined && visiveis.length === 0 && (
+          <p data-testid="trilhas-vazio">Esse nível ainda não tem exercícios. Tente outro nível.</p>
+        )}
+        {disponiveis !== undefined && visiveis.map((t) => (
           <button key={t.tema} className="prim grande" data-testid={`trilha-${t.tema}`} disabled={ocupado}
             onClick={() => abrir(t.tema)}>
             {t.nome}
+            {total(t.tema) !== undefined && (
+              <small> · {total(t.tema)} {total(t.tema) === 1 ? "exercício" : "exercícios"}</small>
+            )}
           </button>
         ))}
         <button data-testid="voltar-menu" onClick={onVoltar}>Voltar</button>

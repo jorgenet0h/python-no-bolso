@@ -2,6 +2,13 @@
 
 Estado curto. Atualize ao fim de cada PR ou sessão. Em outro computador: `scripts/setup` e depois `/retomar`.
 
+## Trilhas vazias (2026-12-12, branch `feat/trilhas-disponiveis`)
+- REQ-052: `GET /trilhas` (contagem de `montar_blocos` validados por tema e nível) e a tela do modo Montar só mostra
+  trilhas com exercício no nível escolhido (com a contagem); nível sem nada avisa; se a consulta falhar, mostra todas.
+- A faixa de feedback agora é fixa no rodapé (antes cobria o botão "Voltar às trilhas").
+- Visto rodando no celular (API local em SQLite semeado fora do repo + `NEXT_PUBLIC_MODO_BLOCOS=1`). API: 264 passam.
+- Falta: ligar a flag na Vercel (clique do dono) e gerar mais exercícios (variáveis, erros, avançado estão vazios).
+
 ## Design (2026-12-12, branch `feat/web-visual-duolingo`)
 - Visual do web trocado para tema claro estilo Duolingo (Nunito, botões 3D, mascote cobrinha, faixa de feedback,
   tiles de progresso). Só estilo e marcação; `data-testid` mantidos, sem mudança de comportamento.
