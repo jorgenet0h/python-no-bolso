@@ -35,3 +35,13 @@ parecer errado, registre aqui e siga para outra tarefa.
   3. Reescrever o teste do REQ-024 para que o provedor falso devolva conteúdos distintos, e acrescentar
      um teste de duplicata rejeitada. Isso muda um teste, então a decisão é da sessão 2.
 - **Enquanto isso:** a implementação segue o teste atual (sem deduplicação). Nenhum teste foi editado.
+
+## DISP-003: `evals/exercicio.schema.json` alterado para o tipo `montar_blocos` (REGISTRO, 09/12)
+
+- **Arquivo:** `evals/exercicio.schema.json` (regra 2 proíbe editar `evals/**` para fazer algo passar).
+- **O que mudou (PR #23, `443e617`):** `tipo` ganhou `montar_blocos`; para esse tipo `opcoes` vai até 40 e `gabarito` é
+  lista de linhas `[nível 0 a 3, índices de bloco...]`. Para os outros tipos nada muda: `opcoes` até 6 e as regras de
+  D-06 foram movidas para dentro de um `else`.
+- **Por que não é afrouxar teste:** a mudança é aditiva e necessária à spec (REQ-047 e REQ-049); nenhum caso existente passou
+  a ser aceito. Os evals deterministicos dos 4 tipos antigos seguem com as mesmas restrições.
+- **Estado:** REGISTRADA. Pendente: confirmação do responsável de que a alteração é uma exceção autorizada.
