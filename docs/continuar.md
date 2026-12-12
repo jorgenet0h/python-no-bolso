@@ -2,6 +2,12 @@
 
 Estado curto. Atualize ao fim de cada PR ou sessão. Em outro computador: `scripts/setup` e depois `/retomar`.
 
+## Design (2026-12-12, branch `feat/web-visual-duolingo`)
+- Visual do web trocado para tema claro estilo Duolingo (Nunito, botões 3D, mascote cobrinha, faixa de feedback,
+  tiles de progresso). Só estilo e marcação; `data-testid` mantidos, sem mudança de comportamento.
+- Verificado: lint, vitest e build. NÃO verificado: e2e Playwright e as telas de exercício no navegador.
+- Fora de escopo (exigiria REQ na SPEC): barra de progresso da lição, meta diária. Modo escuro também ficou de fora.
+
 ## Onde parei (2026-12-08, sessão encerrada)
 - `main` = eb9f7eb. Mesclados e com CI verde: #21 a #24, #25 (API do modo Montar), #26 (docs) e #27 (tela do modo
   Montar: trilhas, blocos, nova linha, indentar, desfazer, limpar, correção por linha com dica). Tag `mvp-estavel` =

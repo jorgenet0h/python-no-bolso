@@ -13,6 +13,7 @@ import {
 } from "../lib/api";
 import { obterDeviceId } from "../lib/device-id";
 import { MODO_BLOCOS_LIGADO, modoInicial, type Modo } from "../lib/modos";
+import Cobra from "./cobra";
 import MontarCodigo from "./montar-codigo";
 
 type Tela = "inicio" | "exercicio" | "progresso";
@@ -92,13 +93,16 @@ export default function Home() {
 
   return (
     <main>
-      <h1>Python no Bolso</h1>
+      <header className="topo">
+        <Cobra />
+        <h1>Python no Bolso</h1>
+      </header>
       {tela !== "progresso" && (
         <button data-testid="progresso-link" disabled={ocupado} onClick={abrirProgresso}>Meu progresso</button>
       )}
 
       {erro && (
-        <div className="card" role="alert" data-testid={erro.code === "SEM_CONEXAO" ? "erro-conexao" : "erro"}>
+        <div className="card alerta" role="alert" data-testid={erro.code === "SEM_CONEXAO" ? "erro-conexao" : "erro"}>
           <span className="err">{erro.message}</span>
           {repetir && (
             <button className="prim" data-testid="tentar-de-novo" onClick={() => repetir()}>
@@ -111,10 +115,10 @@ export default function Home() {
       {tela === "inicio" && modo === "menu" && (
         <>
           <p>Escolha como quer treinar.</p>
-          <button className="prim card" data-testid="modo-praticar" onClick={() => setModo("praticar")}>
+          <button className="prim grande" data-testid="modo-praticar" onClick={() => setModo("praticar")}>
             Praticar
           </button>
-          <button className="prim card" data-testid="modo-montar" onClick={() => setModo("montar")}>
+          <button className="prim grande" data-testid="modo-montar" onClick={() => setModo("montar")}>
             Montar código
           </button>
         </>
@@ -190,7 +194,7 @@ export default function Home() {
           )}
 
           {resultado && (
-            <div className="card">
+            <div className={`faixa ${resultado.correta ? "certo" : "errado"}`}>
               <span className={resultado.correta ? "ok" : "err"} data-testid="resultado">
                 {resultado.correta ? "Resposta correta!" : "Resposta incorreta."}
               </span>
@@ -209,16 +213,26 @@ export default function Home() {
 
       {tela === "progresso" && progresso && (
         <>
-          <div className="card">
-            <span>Acertos: <strong data-testid="total-acertos">{progresso.total_acertos}</strong></span>
-            <span>Dias seguidos: <strong data-testid="sequencia-dias">{progresso.sequencia_dias}</strong></span>
+          <div className="tiles">
+            <div className="tile alvo">
+              <strong data-testid="total-acertos">{progresso.total_acertos}</strong>
+              <span>Acertos</span>
+            </div>
+            <div className="tile fogo">
+              <strong data-testid="sequencia-dias">{progresso.sequencia_dias}</strong>
+              <span>Dias seguidos</span>
+            </div>
           </div>
           <div className="card">
-            {Object.entries(TIPOS).map(([k, nome]) => (
-              <span key={k}>
-                {nome}: <strong data-testid={`taxa-${k}`}>{Math.round((progresso.taxa_por_tipo[k] ?? 0) * 100)}%</strong>
-              </span>
-            ))}
+            {Object.entries(TIPOS).map(([k, nome]) => {
+              const pct = Math.round((progresso.taxa_por_tipo[k] ?? 0) * 100);
+              return (
+                <div className="taxa" key={k}>
+                  <span>{nome}: <strong data-testid={`taxa-${k}`}>{pct}%</strong></span>
+                  <div className="barra"><i style={{ width: `${pct}%` }} /></div>
+                </div>
+              );
+            })}
           </div>
           <button data-testid="voltar" onClick={() => setTela("inicio")}>Voltar</button>
         </>

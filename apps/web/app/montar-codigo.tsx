@@ -62,7 +62,7 @@ export default function MontarCodigo({ executar, ocupado, onVoltar }: Props) {
         </div>
         <p data-testid="nivel-tamanho">{NIVEIS_MONTAR.find((n) => n.nivel === nivel)?.tamanho}</p>
         {TRILHAS.map((t) => (
-          <button key={t.tema} className="prim card" data-testid={`trilha-${t.tema}`} disabled={ocupado}
+          <button key={t.tema} className="prim grande" data-testid={`trilha-${t.tema}`} disabled={ocupado}
             onClick={() => abrir(t.tema)}>
             {t.nome}
           </button>
@@ -119,7 +119,7 @@ export default function MontarCodigo({ executar, ocupado, onVoltar }: Props) {
       )}
 
       {resultado && (
-        <div className="card">
+        <div className={`faixa ${resultado.correta ? "certo" : "errado"}`}>
           <span className={resultado.correta ? "ok" : "err"} data-testid="resultado">
             {resultado.correta ? "Montagem correta!" : "Montagem incorreta."}
           </span>
